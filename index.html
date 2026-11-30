@@ -15,26 +15,26 @@
 <div class="layout"><section class="board"><div class="contest" id="contestInfo">Programação da Loteca • 14 jogos</div><div class="table-head"><div>Jogo</div><div>Coluna 1</div><div>X</div><div>Coluna 2</div></div><div id="games"></div>
 <div class="legend"><span><i class="mini"></i> Não marcado</span><span><i class="mini blue"></i> Vitória do mandante (1) / visitante (2)</span><span><i class="mini blue"></i> Empate (X)</span></div>
 <div class="counts"><span>Palpites preenchidos: <b id="filled">0 de 14</b></span><span>Duplos: <b id="doubles">0</b></span><span>Triplos: <b id="triples">0</b></span><span>Simples: <b id="singles">0</b></span></div>
-<div class="btnrow"><button class="btn secondary" id="clearBtn">Limpar volante</button><button class="btn" id="printBtn">Imprimir / Salvar em PDF</button><button class="btn" id="shareBtn" style="background:#168b50">Compartilhar no WhatsApp</button></div>
+<div class="btnrow"><button class="btn secondary" id="clearBtn">Limpar volante</button><button class="btn" id="printBtn">Imprimir / Salvar em PDF</button><button class="btn" id="shareBtn" style="background:#168b50">Compartilhar Texto (WhatsApp)</button><button class="btn" id="shareImgBtn" style="background:#0d7a43">Compartilhar Imagem (WhatsApp)</button></div>
 <div class="alert" id="notice"></div><div class="help">Esta página é uma ferramenta independente de palpites para o grupo de bolão. Ela não registra apostas nem recebe pagamentos. Confira a grade e os valores no canal oficial da CAIXA antes de apostar.</div></section>
-<aside class="summary"><h2>Apostas recentes</h2><p id="recentText">Suas marcações aparecerão aqui conforme você preencher o volante.</p><div class="total">Total da aposta <strong id="total">R$ 0,00</strong></div><div class="total" style="font-size:11px;font-weight:normal">Valor oficial: <b id="official">R$ 0,00</b><br>Adicional do grupo: <b>R$ 0,50</b></div><button class="btn" id="payBtn" style="width:100%">Conferir no site da CAIXA ↗</button><div class="help">O adicional fixo de R$ 0,50 é somado ao preço oficial apenas nesta simulação do grupo.</div></aside></div>
+<aside class="summary"><h2>Apostas recentes</h2><p id="recentText">Suas marcações aparecerão aqui conforme você preencher o volante.</p><div class="total">Total da aposta <strong id="total">R$ 0,00</strong></div><div class="total" style="font-size:11px;font-weight:normal">Valor oficial: <b id="official">R$ 0,00</b></div><button class="btn" id="payBtn" style="width:100%">Conferir no site da CAIXA ↗</button></aside></div>
 </main>
 <script>
 const fallback=[
-  ['PALMEIRAS/SP', 'ESTUDIANTES/ARG'],
-  ['REAL MADRID/ESP', 'DEPORTIVO ALAVES/ESP'],
-  ['BOTAFOGO/RJ', 'BAHIA/BA'],
-  ['EVERTON/ING', 'LIVERPOOL/ING '],
-  ['CELTA DE VIGO/ESP', 'VILLARREAL/ESP'],
-  ['VALENCIA CLUB/ESP', 'OSASUNA/ESP'],
-  ['CORITIBA/PR', 'FLAMENGO/RJ'],
-  ['VITORIA/BA', 'SANTOS/SP'],
-  ['ARSENAL/ING', 'MANCHESTER CITY/ING '],
-  ['CORINTHIANS/SP', 'GREMIO/RS '],
-  [' MIRASSOL/SP', 'ATHLETICO/PR'],
-  ['INTERNACIONAL/RS', 'BRAGANTINO/SP'],
-  ['ATLETICO/MG', 'VASCO DA GAMA/RJ '],
-  ['REAL SOCIEDAD/ESP', 'SEVILLA/ESP']
+  ['BARCELONA/ESP', 'ATLETICO MADRID/ESP'],
+  ['REAL SOCIEDAD/ESP', 'REAL MADRID/ESP'],
+  ['BRENTFORD/ING', 'ARSENAL/ING'],
+  ['NEW CASTLE/ING', 'MANCHESTER UNITED/ING'],
+  ['CHELSEA/ING', 'CRYSTAL PALACE/ING'],
+  ['LIVERPOOL/ING', 'SUNDERLAND/ING'],
+  ['MANCHESTER CITY/ING', 'LEEDS UNITED/ING'],
+  ['ATHLETICO/PR', 'SAO PAULO/SP'],
+  ['CRUZEIRO/MG', 'INTERNACIONAL/RS'],
+  ['GREMIO/RS', 'MIRASSOL/SP'],
+  ['BRAGANTINO/SP', 'FLUMINENSE/RJ'],
+  ['REMO/PA', 'CORINTHIANS/SP'],
+  ['SANTOS/SP', 'BOTAFOGO/RJ'],
+  ['VASCO DA GAMA/RJ', 'VITORIA/BA']
 ];
 let matches=fallback.map(x=>({home:x[0],away:x[1]})), picks=Array.from({length:14},()=>[]);
 const $=id=>document.getElementById(id);const fmt=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -43,16 +43,159 @@ function render(){ $('games').innerHTML=matches.map((m,i)=>`<div class="game"><d
  document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',()=>toggle(+b.dataset.i,b.dataset.v)));update();}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toggle(i,v){let a=picks[i];if(a.includes(v))a=a.filter(x=>x!==v);else if(a.length<3)a=[...a,v];picks[i]=a;render()}
-function update(){let d=picks.filter(x=>x.length===2).length,t=picks.filter(x=>x.length===3).length,s=picks.filter(x=>x.length===1).length,f=picks.filter(x=>x.length>0).length;let limits=[9,8,6,5,3,1,0];let valid=d+t>0&&t<=6&&d<=limits[t]&&f===14;let official=(d+t>0&&t<=6&&d<=limits[t])?2*Math.pow(2,d)*Math.pow(3,t):0;let total=official?official+.5:0;$('filled').textContent=`${f} de 14`;$('doubles').textContent=d;$('triples').textContent=t;$('singles').textContent=s;$('official').textContent=fmt(official);$('total').textContent=fmt(total);$('recentText').textContent=f?`${f} de 14 jogos preenchidos • ${d} duplo(s), ${t} triplo(s) e ${s} simples.`:'Suas marcações aparecerão aqui conforme você preencher o volante.';let notice=$('notice');if(f===14&&d===0&&t===0){notice.textContent='A Loteca exige pelo menos um duplo. Marque mais um resultado em qualquer jogo para completar a aposta mínima.';notice.classList.add('show')}else if(t>6||d>limits[Math.min(t,6)]){notice.textContent='Essa combinação ultrapassa os limites da tabela de preços da Loteca. Reduza a quantidade de duplos ou triplos.';notice.classList.add('show')}else if(f<14){notice.textContent=`Faltam preencher ${14-f} jogo(s).` ;notice.classList.add('show')}else{notice.classList.remove('show')}$('payBtn').disabled=!valid;$('payBtn').style.opacity=valid?'1':'.55';}
+function update(){let d=picks.filter(x=>x.length===2).length,t=picks.filter(x=>x.length===3).length,s=picks.filter(x=>x.length===1).length,f=picks.filter(x=>x.length>0).length;let limits=[9,8,6,5,3,1,0];let valid=d+t>0&&t<=6&&d<=limits[t]&&f===14;let official=(d+t>0&&t<=6&&d<=limits[t])?2*Math.pow(2,d)*Math.pow(3,t):0;let total=official;$('filled').textContent=`${f} de 14`;$('doubles').textContent=d;$('triples').textContent=t;$('singles').textContent=s;$('official').textContent=fmt(official);$('total').textContent=fmt(total);$('recentText').textContent=f?`${f} de 14 jogos preenchidos • ${d} duplo(s), ${t} triplo(s) e ${s} simples.`:'Suas marcações aparecerão aqui conforme você preencher o volante.';let notice=$('notice');if(f===14&&d===0&&t===0){notice.textContent='A Loteca exige pelo menos um duplo. Marque mais um resultado em qualquer jogo para completar a aposta mínima.';notice.classList.add('show')}else if(t>6||d>limits[Math.min(t,6)]){notice.textContent='Essa combinação ultrapassa os limites da tabela de preços da Loteca. Reduza a quantidade de duplos ou triplos.';notice.classList.add('show')}else if(f<14){notice.textContent=`Faltam preencher ${14-f} jogo(s).` ;notice.classList.add('show')}else{notice.classList.remove('show')}$('payBtn').disabled=!valid;$('payBtn').style.opacity=valid?'1':'.55';}
 $('clearBtn').onclick=()=>{picks=Array.from({length:14},()=>[]);render()};
 $('printBtn').onclick=()=>window.print();
 $('shareBtn').onclick=()=>{
   const lines=matches.map((m,i)=>`${String(i+1).padStart(2,'0')}. ${m.home} x ${m.away} — ${picks[i].length?picks[i].join(' + '):'sem marcação'}`);
-  const message=`�?� BOLÃO PREMIADO — LOTECA\nFaça seu jogo da Loteca compartilhe ou tire um print e poste no grupo de Bolões\n\n${lines.join('\n')}\n\nTotal com adicional do grupo: ${$('total').textContent}\n\nVolante gerado para conferência do bolão.`;
+  const message=`🏆 BOLÃO PREMIADO — LOTECA\nFaça seu jogo da Loteca compartilhe ou tire um print e poste no grupo de Bolões\n\n${lines.join('\n')}\n\nTotal da aposta: ${$('total').textContent}\n\nVolante gerado para conferência do bolão.`;
   window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
 };
+
+function generateVolanteBlob(){
+  return new Promise(resolve=>{
+    const scale=2;
+    const w=780, rowH=44, headY=96, tableY=headY+34, footY=tableY+14*rowH+18, h=footY+74;
+    const c=document.createElement('canvas');
+    c.width=w*scale; c.height=h*scale;
+    const ctx=c.getContext('2d');
+    ctx.scale(scale,scale);
+
+    // Fundo branco
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(0,0,w,h);
+
+    // Cabeçalho
+    ctx.fillStyle='#0068b5';
+    ctx.font='bold 24px Arial, sans-serif';
+    ctx.fillText('Bolão Premiado Dennis',24,42);
+
+    ctx.fillStyle='#123b68';
+    ctx.font='bold 14px Arial, sans-serif';
+    ctx.fillText('Volante da Loteca • 14 Jogos',24,66);
+
+    ctx.fillStyle='#00a889';
+    ctx.font='bold 18px Arial, sans-serif';
+    ctx.textAlign='right';
+    ctx.fillText(`Total: ${$('total').textContent}`,w-24,42);
+
+    ctx.fillStyle='#52677d';
+    ctx.font='12px Arial, sans-serif';
+    ctx.fillText(`${$('doubles').textContent} duplo(s) • ${$('triples').textContent} triplo(s) • ${$('singles').textContent} simples`,w-24,64);
+    ctx.textAlign='left';
+
+    // Barra vermelha da tabela
+    const x0=24, tw=w-48, colJogo=48, colX=52, colTeam=(tw-colJogo-colX)/2;
+    ctx.fillStyle='#ed1c24';
+    ctx.fillRect(x0,headY,tw,34);
+
+    ctx.fillStyle='#ffffff';
+    ctx.font='bold 12px Arial, sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('Jogo',x0+colJogo/2,headY+21);
+    ctx.fillText('Coluna 1',x0+colJogo+colTeam/2,headY+21);
+    ctx.fillText('X',x0+colJogo+colTeam+colX/2,headY+21);
+    ctx.fillText('Coluna 2',x0+colJogo+colTeam+colX+colTeam/2,headY+21);
+
+    const drawCircle=(cx,cy,active)=>{
+      ctx.beginPath();
+      ctx.arc(cx,cy,10,0,Math.PI*2);
+      ctx.fillStyle=active?'#0068b5':'#f0f1f3';
+      ctx.fill();
+      ctx.lineWidth=1.5;
+      ctx.strokeStyle=active?'#0068b5':'#cfd5dc';
+      ctx.stroke();
+      if(active){
+        ctx.beginPath();
+        ctx.arc(cx,cy,4.5,0,Math.PI*2);
+        ctx.fillStyle='#ffffff';
+        ctx.fill();
+      }
+    };
+
+    // Linhas dos 14 jogos
+    matches.forEach((m,i)=>{
+      const y=tableY+i*rowH;
+      const midY=y+rowH/2;
+
+      ctx.fillStyle=i%2===0?'#ffffff':'#fafbfd';
+      ctx.fillRect(x0,y,tw,rowH);
+
+      ctx.strokeStyle='#d8dce1';
+      ctx.lineWidth=1;
+      ctx.strokeRect(x0,y,tw,rowH);
+
+      // Divisórias da coluna X
+      const xStart=x0+colJogo+colTeam;
+      ctx.beginPath();
+      ctx.moveTo(xStart,y); ctx.lineTo(xStart,y+rowH);
+      ctx.moveTo(xStart+colX,y); ctx.lineTo(xStart+colX,y+rowH);
+      ctx.stroke();
+
+      // Número do jogo
+      ctx.fillStyle='#234b76';
+      ctx.font='bold 12px Arial, sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText(String(i+1).padStart(2,'0'),x0+colJogo/2,midY+4);
+
+      // Bolinha 1 e Time Mandante
+      drawCircle(x0+colJogo+22,midY,picks[i].includes('1'));
+      ctx.fillStyle='#183d66';
+      ctx.font='bold 12px Arial, sans-serif';
+      ctx.textAlign='left';
+      ctx.fillText(m.home,x0+colJogo+42,midY+4);
+
+      // Bolinha X (Empate)
+      drawCircle(xStart+colX/2,midY,picks[i].includes('X'));
+
+      // Time Visitante e Bolinha 2
+      ctx.textAlign='right';
+      ctx.fillText(m.away,x0+tw-42,midY+4);
+      drawCircle(x0+tw-22,midY,picks[i].includes('2'));
+    });
+
+    // Rodapé
+    ctx.textAlign='left';
+    ctx.fillStyle='#667085';
+    ctx.font='11px Arial, sans-serif';
+    ctx.fillText('Ferramenta de palpites do Bolão Premiado Dennis • Conferir grade oficial antes de registrar.',24,footY+16);
+
+    c.toBlob(blob=>resolve(blob),'image/png');
+  });
+}
+
+$('shareImgBtn').onclick=async()=>{
+  const btn=$('shareImgBtn');
+  const orig=btn.textContent;
+  btn.textContent='Gerando imagem...';
+  btn.disabled=true;
+  try{
+    const blob=await generateVolanteBlob();
+    const file=new File([blob],'volante-loteca.png',{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({
+        files:[file],
+        title:'Bolão Premiado — Loteca',
+        text:`🏆 Meu palpite no Bolão Premiado Dennis! Total: ${$('total').textContent}`
+      });
+    }else{
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;
+      a.download='volante-loteca.png';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+      alert('Imagem salva como "volante-loteca.png"! Agora basta anexar a imagem baixada no grupo do WhatsApp.');
+    }
+  }catch(e){
+    if(e.name!=='AbortError') alert('Não foi possível compartilhar a imagem automaticamente. Tente usar o botão Imprimir / Salvar em PDF.');
+  }finally{
+    btn.textContent=orig;
+    btn.disabled=false;
+  }
+};
+
 $('payBtn').onclick=()=>window.open('https://www.loteriasonline.caixa.gov.br/silce-web/#/loteca','_blank','noopener');
 render();
 </script></body></html>
-
-```
+```[cite: 1, 2]
